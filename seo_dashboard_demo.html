@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO 성과 자동화 대시보드</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; }
+.dash { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.header-left h2 { font-size: 18px; font-weight: 500; }
+.header-left p { font-size: 13px; color: #666; margin-top: 2px; }
+.badge { font-size: 11px; padding: 4px 10px; border-radius: 8px; background: #eaf3de; color: #3b6d11; font-weight: 500; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 1.5rem; }
+.kpi { background: #ebebea; border-radius: 8px; padding: 1rem; }
+.kpi-label { font-size: 12px; color: #666; margin-bottom: 6px; }
+.kpi-value { font-size: 24px; font-weight: 500; }
+.kpi-change { font-size: 12px; margin-top: 4px; }
+.up { color: #3b6d11; }
+.down { color: #a32d2d; }
+.section { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+.section-title { font-size: 14px; font-weight: 500; margin-bottom: 1rem; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { text-align: left; padding: 6px 10px; font-size: 11px; font-weight: 500; color: #888; border-bottom: 0.5px solid rgba(0,0,0,0.1); text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr { border-bottom: 0.5px solid rgba(0,0,0,0.08); }
+tbody tr:last-child { border-bottom: none; }
+tbody td { padding: 8px 10px; }
+.rank { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 500; }
+.rank-top { background: #e6f1fb; color: #185fa5; }
+.rank-mid { background: #ebebea; color: #666; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.pill-green { background: #eaf3de; color: #3b6d11; }
+.pill-amber { background: #faeeda; color: #854f0b; }
+.bar-wrap { display: flex; align-items: center; gap: 8px; }
+.bar-bg { flex: 1; height: 6px; background: #ebebea; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; background: #378add; }
+.chart-wrap { position: relative; width: 100%; height: 220px; }
+.filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+.filter-btn { font-size: 12px; padding: 4px 12px; border: 0.5px solid rgba(0,0,0,0.2); border-radius: 8px; background: transparent; cursor: pointer; color: #666; }
+.filter-btn.active { background: #e6f1fb; color: #185fa5; border-color: transparent; }
+.dot-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 12px; color: #666; }
+.dot-legend span { display: flex; align-items: center; gap: 4px; }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="header">
+    <div class="header-left">
+      <h2>SEO 성과 자동화 대시보드</h2>
+      <p>Google Search Console 연동 · 2024.03.01 — 2024.03.07</p>
+    </div>
+    <span class="badge">자동 업데이트</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">상위 10위 키워드 수</div>
+      <div class="kpi-value">38</div>
+      <div class="kpi-change up">▲ 5개 전주 대비</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">전체 클릭수</div>
+      <div class="kpi-value">4,821</div>
+      <div class="kpi-change up">▲ 12.3%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">평균 CTR</div>
+      <div class="kpi-value">5.7%</div>
+      <div class="kpi-change up">▲ 0.4%p</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">평균 순위</div>
+      <div class="kpi-value">6.2</div>
+      <div class="kpi-change up">▲ 0.8 상승</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="section">
+      <div class="section-title">주간 클릭 추이</div>
+      <div class="dot-legend">
+        <span><span class="dot" style="background:#378ADD"></span>클릭수</span>
+        <span><span class="dot" style="background:#1D9E75"></span>노출수(÷10)</span>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="section">
+      <div class="section-title">CTR 분포 (순위 구간별)</div>
+      <div class="chart-wrap"><canvas id="ctrChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">상위 키워드 성과 (자동 집계 · 순위 ≤ 10)</div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterTable('all', this)">전체</button>
+      <button class="filter-btn" onclick="filterTable('up', this)">순위 상승</button>
+      <button class="filter-btn" onclick="filterTable('top3', this)">TOP 3</button>
+    </div>
+    <table id="kwTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>키워드</th>
+          <th>클릭수</th>
+          <th>노출수</th>
+          <th>CTR</th>
+          <th>평균 순위</th>
+          <th>변화</th>
+          <th>클릭 비중</th>
+        </tr>
+      </thead>
+      <tbody id="kwBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const kwData = [
+  { kw: 'remote support', clicks: 420, impressions: 7600, ctr: 5.5, pos: 2.1, change: +1.2, status: 'up' },
+  { kw: 'remote access software', clicks: 310, impressions: 5100, ctr: 6.1, pos: 3.4, change: +0.5, status: 'up' },
+  { kw: 'pc remote control', clicks: 290, impressions: 4800, ctr: 6.0, pos: 4.0, change: -0.3, status: 'down' },
+  { kw: 'rsupport download', clicks: 240, impressions: 3200, ctr: 7.5, pos: 1.8, change: +0.8, status: 'up' },
+  { kw: 'screen share tool', clicks: 198, impressions: 3900, ctr: 5.1, pos: 5.2, change: +1.5, status: 'up' },
+  { kw: 'it remote management', clicks: 165, impressions: 3100, ctr: 5.3, pos: 6.1, change: -0.2, status: 'down' },
+  { kw: 'enterprise remote support', clicks: 143, impressions: 2800, ctr: 5.1, pos: 7.3, change: +2.1, status: 'up' },
+  { kw: 'mobile device management', clicks: 128, impressions: 2400, ctr: 5.3, pos: 8.0, change: +0.3, status: 'up' },
+  { kw: 'helpdesk remote tool', clicks: 112, impressions: 2200, ctr: 5.1, pos: 8.8, change: -0.7, status: 'down' },
+  { kw: 'cloud remote desktop', clicks: 98, impressions: 2000, ctr: 4.9, pos: 9.5, change: +0.6, status: 'up' },
+];
+
+const maxClicks = Math.max(...kwData.map(d => d.clicks));
+
+function renderTable(filter) {
+  const tbody = document.getElementById('kwBody');
+  let rows = kwData;
+  if (filter === 'up') rows = kwData.filter(d => d.status === 'up');
+  if (filter === 'top3') rows = kwData.slice(0, 3);
+  tbody.innerHTML = rows.map((d, i) => {
+    const pct = ((d.clicks / maxClicks) * 100).toFixed(0);
+    const rankClass = d.pos <= 3 ? 'rank-top' : 'rank-mid';
+    const pillClass = d.status === 'up' ? 'pill-green' : 'pill-amber';
+    const pillText = d.status === 'up' ? `▲ ${d.change.toFixed(1)}` : `▼ ${Math.abs(d.change).toFixed(1)}`;
+    return `<tr>
+      <td><span class="rank ${rankClass}">${i+1}</span></td>
+      <td style="font-weight:500">${d.kw}</td>
+      <td>${d.clicks.toLocaleString()}</td>
+      <td>${d.impressions.toLocaleString()}</td>
+      <td>${d.ctr.toFixed(1)}%</td>
+      <td>${d.pos.toFixed(1)}</td>
+      <td><span class="pill ${pillClass}">${pillText}</span></td>
+      <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div><span style="font-size:11px;color:#888;min-width:28px">${pct}%</span></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(type);
+}
+
+renderTable('all');
+
+new Chart(document.getElementById('trendChart'), {
+  type: 'bar',
+  data: {
+    labels: ['3/1', '3/2', '3/3', '3/4', '3/5', '3/6', '3/7'],
+    datasets: [
+      { label: '클릭수', data: [580, 620, 700, 690, 750, 730, 751], backgroundColor: '#378ADD', borderRadius: 4, yAxisID: 'y' },
+      { label: '노출수(÷10)', data: [1020, 1100, 1230, 1180, 1310, 1270, 1320], type: 'line', borderColor: '#1D9E75', backgroundColor: 'transparent', tension: 0.4, pointRadius: 3, yAxisID: 'y' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, color: '#888' } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#888' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('ctrChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1위', '2-3위', '4-5위', '6-7위', '8-10위'],
+    datasets: [{
+      label: '평균 CTR (%)',
+      data: [8.2, 6.8, 5.4, 4.9, 4.2],
+      backgroundColor: ['#378ADD', '#5BA3E8', '#85B7EB', '#A8C9F0', '#C8DEF7'],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, color: '#888', callback: v => v + '%' } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#888' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
